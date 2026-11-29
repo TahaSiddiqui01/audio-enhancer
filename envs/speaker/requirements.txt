@@ -1,0 +1,28 @@
+# Isolated environment for the speaker stage (diarization + speaker matching).
+#
+# pyannote.audio 4.x and speechbrain pull a large dependency tree
+# (pytorch-lightning, optuna, scikit-learn, pandas, matplotlib, ...) that would
+# otherwise bloat the lightweight main environment. Both coexist fine on
+# current PyTorch (unlike DeepFilterNet in envs/denoise/), so this env tracks
+# current torch rather than an old pin.
+#
+# Install with:
+#   uv venv --python 3.11 envs/speaker/.venv
+#   uv pip install --python envs/speaker/.venv torch torchaudio --index-url https://download.pytorch.org/whl/cu128
+#   uv pip install --python envs/speaker/.venv -r envs/speaker/requirements.txt
+#
+# CPU-only machines: use --index-url https://download.pytorch.org/whl/cpu instead.
+#
+# pyannote/speaker-diarization-community-1 is a GATED model: visit
+# https://huggingface.co/pyannote/speaker-diarization-community-1, accept its
+# terms with your Hugging Face account, create a token at
+# https://hf.co/settings/tokens, and put it in a .env file at the project
+# root as HF_TOKEN=... (never commit this file; see PLAN.md section 4).
+#
+# torchaudio's torchcodec-based file loading fails on this Windows machine's
+# FFmpeg build (DLL load error) -- audio is loaded via soundfile in
+# worker.py instead, never via torchaudio.load().
+
+pyannote.audio
+speechbrain
+python-dotenv

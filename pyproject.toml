@@ -1,0 +1,38 @@
+[project]
+name = "audio-enhance"
+version = "0.1.0"
+description = "It is a voice enhancer tool. It accepts both video and audio"
+readme = "README.md"
+authors = [
+    { name = "TahaSiddiqui01", email = "ts8804980+12@gmail.com" }
+]
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "typer>=0.12",
+    "soundfile>=0.12",
+    "numpy>=1.26",
+    "python-dotenv>=1.2.4",
+    "scipy>=1.17.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+audio-enhance = "audio_enhance.cli:app"
+
+[tool.ruff.lint.per-file-ignores]
+"src/audio_enhance/cli.py" = ["B008"]  # typer's Argument()/Option() defaults are the documented pattern
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: requires the isolated envs/denoise model environment (DeepFilterNet)",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.18,<0.13.0"]
+build-backend = "uv_build"
