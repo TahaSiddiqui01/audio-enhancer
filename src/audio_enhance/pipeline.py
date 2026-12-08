@@ -144,7 +144,9 @@ def run(config: ProcessConfig) -> Report:
         _save_audio(audio, enhanced_wav)
         after_stats = measure_loudness(enhanced_wav)
 
-        if probe_result.has_video:
+        # An audio output extension asks for just the audio, even from a video input.
+        wants_audio_only = config.output_path.suffix.lower() in media.AUDIO_ONLY_EXTENSIONS
+        if probe_result.has_video and not wants_audio_only:
             media.mux_video(config.input_path, enhanced_wav, config.output_path)
         else:
             media.encode_audio_output(enhanced_wav, config.output_path)

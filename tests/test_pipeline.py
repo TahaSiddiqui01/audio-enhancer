@@ -111,3 +111,22 @@ def test_speaker_off_skips_the_stage_entirely(make_tone_wav, tmp_path: Path):
 
     assert "speaker" not in report.stages_applied
     assert report.speaker_report is None
+
+
+@pytest.mark.slow
+@requires_denoise_env
+@pytest.mark.parametrize("extension", [".wav", ".mp3", ".m4a"])
+def test_video_input_with_audio_output_writes_only_audio(
+    make_tone_wav, make_test_video, tmp_path: Path, extension
+):
+    from audio_enhance import media, pipeline
+
+    video = make_test_video(make_tone_wav(duration=2.0, amplitude=0.3), name="video.mkv")
+    out = tmp_path / f"enhanced{extension}"
+    config = ProcessConfig(input_path=video, output_path=out, speaker="off")
+
+    pipeline.run(config)
+
+    result = media.probe(out)
+    assert result.has_audio
+    assert not result.has_video
